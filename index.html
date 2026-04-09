@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Tracker</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+
+    :root {
+      --bg: #0b1020;
+      --bg-2: #17132a;
+      --card: rgba(255, 255, 255, 0.13);
+      --card-border: rgba(255, 210, 122, 0.34);
+      --text: #f8fbff;
+      --muted: #c8d0e9;
+      --primary: #f4c95d;
+      --secondary: #c7922e;
+      --tertiary: #67d6ff;
+      --ok: #5fd7a1;
+      --warn: #ffbf57;
+      --danger: #ff6f78;
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; color: var(--text);
+      background: linear-gradient(165deg, var(--bg), var(--bg-2));
+    }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .app {
+      min-height: 100vh; max-width: 430px; margin: 0 auto; padding: 16px 16px 95px;
+      background:
+        linear-gradient(160deg, rgba(8, 8, 8, .85), rgba(22, 16, 8, .84)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1400&q=80") center/cover fixed,
+        radial-gradient(1000px 420px at 85% -180px, rgba(212, 175, 55, .24), transparent 60%),
+        radial-gradient(760px 360px at -120px 0, rgba(179, 135, 40, .22), transparent 62%);
+    }
+
+    .view { display: none; animation: riseIn .35s ease both; }
+    .view.active { display: block; }
+
+    .hero {
+      border-radius: 22px; padding: 18px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.26);
+      background-size: cover; background-position: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(145deg, rgba(5, 5, 5, 0.52), rgba(36, 26, 12, 0.46));
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero h1, .section-title, .home-hero h1 { font-family: "Cinzel", Georgia, serif; }
+    .hero h1 { margin: 0; font-size: 25px; }
+    .hero p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+    .home-hero {
+      position: relative; border-radius: 24px; min-height: 260px; overflow: hidden; border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      background:
+        linear-gradient(145deg, rgba(8, 7, 4, 0.56), rgba(28, 20, 8, 0.42)),
+        url("https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=1600&q=90") center/cover;
+    }
+    .home-hero-overlay {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(320px 180px at 10% 18%, rgba(255, 223, 142, .25), transparent 70%),
+        radial-gradient(300px 160px at 90% 85%, rgba(164, 124, 43, .18), transparent 70%);
+    }
+    .home-hero-content { position: relative; z-index: 2; padding: 22px; }
+    .home-kicker {
+      margin: 0 0 8px; display: inline-block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); background: rgba(255,255,255,.12); border: 1px solid var(--card-border); border-radius: 999px; padding: 6px 10px;
+    }
+    .home-hero h1 { margin: 0; font-size: 28px; line-height: 1.15; }
+    .home-hero p { max-width: 320px; margin: 10px 0 0; color: var(--muted); }
+    .home-hero-actions { margin-top: 16px; display: flex; gap: 8px; }
+
+    .section-title {
+      margin: 14px 2px 10px; font-size: 14px; color: var(--text);
+      display: flex; justify-content: space-between; align-items: center; letter-spacing: .2px;
+    }
+    .pill { font-size: 11px; background: var(--card); border-radius: 999px; padding: 6px 10px; border: 1px solid var(--card-border); }
+
+    .grid, .home-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card {
+      background: linear-gradient(165deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+      border: 1px solid var(--card-border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px;
+      backdrop-filter: blur(9px); position: relative; overflow: hidden;
+    }
+    .label { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .value {
+      font-size: 24px; font-weight: 700; color: transparent;
+      background: linear-gradient(90deg, #fff6dd, #f1d07a);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .small { color: var(--muted); font-size: 12px; }
+
+    .book-list { display: flex; flex-direction: column; gap: 10px; }
+    .book-item {
+      background: linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+      border: 1px solid var(--card-border); border-radius: 14px; padding: 10px;
+      display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center;
+    }
+    .cover { width: 58px; height: 78px; border-radius: 10px; object-fit: cover; background: #2f3c63; }
+    .badge { font-size: 11px; border-radius: 999px; padding: 6px 10px; }
+    .reading { background: linear-gradient(120deg, rgba(103,214,255,.28), rgba(244,201,93,.2)); color: #eaf8ff; }
+    .borrowed { background: linear-gradient(120deg, rgba(255,191,87,.3), rgba(199,146,46,.2)); color: #fff3d9; }
+    .completed { background: linear-gradient(120deg, rgba(95,215,161,.3), rgba(103,214,255,.14)); color: #e7fff4; }
+
+    input, select, button { border: 0; outline: 0; font: inherit; }
+    .input, .select {
+      width: 100%; padding: 12px; border-radius: 12px; background: var(--card);
+      border: 1px solid var(--card-border); color: var(--text);
+    }
+    .input:focus, .select:focus { border-color: rgba(212,175,55,.75); box-shadow: 0 0 0 3px rgba(212,175,55,.2); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .group { margin-bottom: 10px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn {
+      flex: 1; padding: 11px; border-radius: 12px; cursor: pointer; text-align: center; color: #fff;
+      background: linear-gradient(92deg, var(--primary), var(--secondary), var(--tertiary));
+      background-size: 180% 180%; animation: flowGradient 8s ease infinite;
+    }
+    .btn.secondary { color: var(--text); background: var(--card); border: 1px solid var(--card-border); }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; }
+    .filter-btn {
+      flex: 0 0 auto; padding: 9px 12px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--card-border); color: var(--text); cursor: pointer; font-size: 12px;
+    }
+    .filter-btn.active { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #231700; border-color: transparent; font-weight: 700; }
+
+    .progress-wrap { background: rgba(255,255,255,.15); border: 1px solid var(--card-border); border-radius: 999px; overflow: hidden; height: 10px; margin-top: 8px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary), var(--ok)); }
+
+    .alert { padding: 10px 12px; border-radius: 12px; margin-top: 10px; font-size: 12px; }
+    .alert.warn { background: rgba(255,191,87,.24); color: #fff0ce; border: 1px solid rgba(255,191,87,.35); }
+    .alert.danger { background: rgba(255,111,120,.22); color: #ffd8dc; border: 1px solid rgba(255,111,120,.36); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: min(430px, 100vw); display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      padding: 10px 8px; border-top: 1px solid var(--card-border); background: rgba(9, 15, 32, .88); backdrop-filter: blur(8px);
+    }
+    .nav-link { text-align: center; color: var(--muted); font-size: 11px; padding: 8px 4px; border-radius: 10px; }
+    .nav-link.active { color: var(--text); background: linear-gradient(135deg, rgba(244,201,93,.3), rgba(199,146,46,.26)); border: 1px solid var(--card-border); }
+
+    .fab {
+      position: fixed; right: calc((100vw - min(430px, 100vw))/2 + 18px); bottom: 76px;
+      width: 56px; height: 56px; border-radius: 50%; font-size: 30px; color: #fff;
+      background: linear-gradient(130deg, var(--primary), var(--secondary), var(--tertiary));
+      box-shadow: var(--shadow); display: grid; place-items: center;
+    }
+
+    .settings-row {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px;
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toggle { width: 54px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.2); position: relative; cursor: pointer; }
+    .toggle::after { content:""; width: 24px; height: 24px; border-radius: 50%; background: #fff; position: absolute; top: 3px; left: 3px; transition: transform .2s ease; }
+    .toggle.on { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+    .toggle.on::after { transform: translateX(24px); }
+
+    .empty { text-align: center; color: var(--muted); padding: 18px 8px; }
+
+    @keyframes flowGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <section class="home-hero">
+        <div class="home-hero-overlay"></div>
+        <div class="home-hero-content">
+          <p class="home-kicker">Personal Library Concierge</p>
+          <h1>Welcome back to Library Tracker</h1>
+          <p>Beautifully manage borrowed books, due dates, and reading journeys from one premium dashboard.</p>
+          <div class="home-hero-actions">
+            <a class="btn" href="#add">Add New Book</a>
+            <a class="btn secondary" href="#books">Browse Library</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px;text-align:center;">
+        <p style="margin:0;font-family:Cinzel,serif;font-size:15px;">"A reader lives a thousand lives before they die."</p>
+        <span class="small">George R.R. Martin</span>
+      </section>
+
+      <div class="section-title">Your Snapshot <span class="pill" id="todayLabel"></span></div>
+      <div class="home-stats-grid">
+        <div class="card"><div class="label">Total Books</div><div class="value" id="statTotal">0</div></div>
+        <div class="card"><div class="label">Reading</div><div class="value" id="statReading">0</div></div>
+        <div class="card"><div class="label">Borrowed</div><div class="value" id="statBorrowed">0</div></div>
+        <div class="card"><div class="label">Completed</div><div class="value" id="statCompleted">0</div></div>
+        <div class="card"><div class="label">Out Now</div><div class="value" id="statOutNow">0</div></div>
+        <div class="card"><div class="label">Overdue</div><div class="value" id="statOverdue">0</div></div>
+      </div>
+      <div id="reminderAlert"></div>
+
+      <div class="section-title">Recent Activity</div>
+      <div id="recentActivity" class="book-list"></div>
+    </section>
+
+    <!-- BOOKS -->
+    <section id="view-books" class="view">
+      <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1600&q=90')">
+        <h1>Book Library</h1>
+        <p>Search, filter, and browse books by status and category.</p>
+      </section>
+      <div class="section-title">Book Collection</div>
+      <div class="group"><input id="searchInput" class="input" placeholder="Search by title or author"></div>
+      <div class="filters" id="statusFilters"></div>
+      <div class="filters" id="categoryFilters"></div>
+      <div id="bookList" class="book-list"></div>
+    </section>
+
+    <!-- ADD -->
+    <section id="view-add" class="view">
+      <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1600&q=90')">
+        <h1 id="formTitle">Add New Book</h1>
+        <p>Save title, author, category, borrower details, dates, progress, and cover image.</p>
+      </section>
+      <div class="section-title">Book Form</div>
+      <form id="bookForm" class="card">
+        <div class="group"><input id="titleInput" class="input" placeholder="Title" required></div>
+        <div class="group"><input id="authorInput" class="input" placeholder="Author" required></div>
+        <div class="row">
+          <div class="group"><input id="categoryInput" class="input" placeholder="Category"></div>
+          <div class="group">
+            <select id="statusInput" class="select">
+              <option>Reading</option><option>Borrowed</option><option>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="group"><input id="borrowDateInput" type="date" class="input"></div>
+          <div class="group"><input id="returnDateInput" type="date" class="input"></div>
+        </div>
+        <div class="row">
+          <div class="group"><input id="borrowerNameInput" class="input" placeholder="Borrowed By (name)"></div>
+          <div class="group"><input id="borrowerContactInput" class="input" placeholder="Phone or email"></div>
+        </div>
+        <div class="group">
+          <label class="small" style="display:flex;align-items:center;gap:8px;">
+            <input id="returnedInput" type="checkbox"> Mark as returned
+          </label>
+        </div>
+        <div class="row">
+          <div class="group"><input id="progressInput" type="number" min="0" max="100" class="input" placeholder="Progress %"></div>
+          <div class="group"><input id="pagesInput" type="number" min="0" class="input" placeholder="Pages read"></div>
+        </div>
+        <div class="group"><input id="coverInput" class="input" placeholder="Cover image URL"></div>
+        <div class="group"><input id="coverFileInput" type="file" class="input" accept="image/*"></div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn">Save Book</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- DETAILS -->
+    <section id="view-details" class="view">
+      <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1600&q=90')">
+        <h1>Book Details</h1>
+        <p>View complete details, progress, and borrower information.</p>
+      </section>
+      <div id="detailRoot"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view">
+      <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1600&q=90')">
+        <h1>Reading Tracker</h1>
+        <p>Update progress quickly for currently reading books.</p>
+      </section>
+      <div class="section-title">Current Reading</div>
+      <div id="progressList" class="book-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1513001900722-370f803f498d?auto=format&fit=crop&w=1600&q=90')">
+        <h1>Profile & Settings</h1>
+        <p>Manage goals, favorites filter, and backups. Dark mode is fixed.</p>
+      </section>
+
+      <div class="section-title">Preferences</div>
+      <div class="settings-row">
+        <div><strong>Favorites Only</strong><div class="small">Show only favorited books</div></div>
+        <div id="favoriteToggle" class="toggle"></div>
+      </div>
+      <div class="settings-row">
+        <div><strong>Monthly Goal</strong></div>
+        <input id="goalInput" type="number" min="1" class="input" style="max-width:90px;padding:8px 10px;">
+      </div>
+      <div class="actions">
+        <button id="exportBtn" class="btn secondary">Backup JSON</button>
+        <label class="btn secondary" style="text-align:center;cursor:pointer;">
+          Restore
+          <input id="restoreInput" type="file" accept=".json" hidden>
+        </label>
+      </div>
+      <div class="card" id="statsPanel"></div>
+    </section>
+  </div>
+
+  <a href="#add" class="fab">+</a>
+  <nav class="bottom-nav">
+    <a class="nav-link active" data-view="home" href="#home">🏠<br>Home</a>
+    <a class="nav-link" data-view="books" href="#books">📚<br>Books</a>
+    <a class="nav-link" data-view="add" href="#add">➕<br>Add</a>
+    <a class="nav-link" data-view="progress" href="#progress">📈<br>Progress</a>
+    <a class="nav-link" data-view="settings" href="#settings">⚙️<br>Settings</a>
+  </nav>
+
+  <script>
+    const DEFAULT_COVER = "https://images.unsplash.com/photo-1476275466078-4007374efbbe?auto=format&fit=crop&w=600&q=80";
+    const STORAGE_KEY = "libraryTrackerSingleFile";
+    const STATUS = ["All Books", "Reading", "Borrowed", "Completed", "Out Now", "Overdue", "Returned"];
+
+    const state = {
+      books: [],
+      ui: { statusFilter: "All Books", categoryFilter: "All", search: "", monthlyGoal: 4, favoritesOnly: false },
+      editingId: null,
+      selectedId: null
+    };
+
+    const qs = s => document.querySelector(s);
+    const qsa = s => [...document.querySelectorAll(s)];
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const today = () => new Date().toISOString().slice(0,10);
+
+    function normalizeBook(book) {
+      return { borrowerName: "", borrowerContact: "", returned: false, favorite: false, ...book };
+    }
+
+    function seedDataIfEmpty() {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+      state.books = [
+        { id: uid(), title: "Atomic Habits", author: "James Clear", category: "Self Help", status: "Reading", borrowDate: today(), returnDate: "", borrowerName: "", borrowerContact: "", returned: false, cover: DEFAULT_COVER, progress: 42, pagesRead: 120, favorite: true, createdAt: Date.now() - 100000 },
+        { id: uid(), title: "Clean Code", author: "Robert C. Martin", category: "Technology", status: "Borrowed", borrowDate: today(), returnDate: new Date(Date.now()+3*86400000).toISOString().slice(0,10), borrowerName: "Arjun", borrowerContact: "arjun@example.com", returned: false, cover: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80", progress: 0, pagesRead: 0, favorite: false, createdAt: Date.now()-200000 },
+        { id: uid(), title: "The Alchemist", author: "Paulo Coelho", category: "Fiction", status: "Completed", borrowDate: "", returnDate: "", borrowerName: "", borrowerContact: "", returned: true, cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80", progress: 100, pagesRead: 210, favorite: false, createdAt: Date.now()-300000 }
+      ];
+      persist();
+    }
+
+    function hydrate() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        state.books = Array.isArray(parsed.books) ? parsed.books.map(normalizeBook) : [];
+        state.ui = { ...state.ui, ...(parsed.ui || {}) };
+      } catch {}
+    }
+
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ books: state.books, ui: state.ui })); }
+    function daysUntil(date) { if (!date) return null; return Math.ceil((new Date(date) - new Date(today()))/86400000); }
+    function isOverdue(book) { return book.status === "Borrowed" && !book.returned && !!book.returnDate && daysUntil(book.returnDate) < 0; }
+    function esc(s){ return String(s||"").replace(/[&<>"']/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m])); }
+
+    function stats() {
+      return {
+        total: state.books.length,
+        reading: state.books.filter(b=>b.status==="Reading").length,
+        borrowed: state.books.filter(b=>b.status==="Borrowed").length,
+        completed: state.books.filter(b=>b.status==="Completed").length,
+        outNow: state.books.filter(b=>b.status==="Borrowed" && !b.returned).length,
+        overdue: state.books.filter(isOverdue).length
+      };
+    }
+
+    function badge(status){
+      const c = status==="Reading"?"reading":status==="Borrowed"?"borrowed":"completed";
+      return `<span class="badge ${c}">${status}</span>`;
+    }
+
+    function filteredBooks() {
+      return state.books
+        .filter(b => {
+          if (state.ui.statusFilter === "All Books") return true;
+          if (state.ui.statusFilter === "Out Now") return b.status === "Borrowed" && !b.returned;
+          if (state.ui.statusFilter === "Overdue") return isOverdue(b);
+          if (state.ui.statusFilter === "Returned") return !!b.returned;
+          return b.status === state.ui.statusFilter;
+        })
+        .filter(b => state.ui.categoryFilter === "All" || b.category === state.ui.categoryFilter)
+        .filter(b => !state.ui.search || `${b.title} ${b.author}`.toLowerCase().includes(state.ui.search.toLowerCase()))
+        .filter(b => !state.ui.favoritesOnly || b.favorite)
+        .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    }
+
+    function setView(v) {
+      const view = v || location.hash.replace("#","") || "home";
+      qsa(".view").forEach(x => x.classList.toggle("active", x.id === `view-${view}`));
+      qsa(".nav-link").forEach(x => x.classList.toggle("active", x.dataset.view === view));
+      if (view === "home") renderDashboard();
+      if (view === "books") renderBooksPage();
+      if (view === "progress") renderProgressPage();
+      if (view === "settings") renderSettingsPage();
+      if (view === "details") renderDetailsPage();
+      if (view === "add") renderAddForm();
+    }
+
+    function renderDashboard() {
+      const s = stats();
+      qs("#statTotal").textContent = s.total;
+      qs("#statReading").textContent = s.reading;
+      qs("#statBorrowed").textContent = s.borrowed;
+      qs("#statCompleted").textContent = s.completed;
+      qs("#statOutNow").textContent = s.outNow;
+      qs("#statOverdue").textContent = s.overdue;
+      qs("#todayLabel").textContent = new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+
+      const recent = [...state.books].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,4);
+      qs("#recentActivity").innerHTML = recent.length ? recent.map(b => `
+        <a class="book-item" href="#details" data-id="${b.id}">
+          <img class="cover" src="${esc(b.cover||DEFAULT_COVER)}" alt="">
+          <div>
+            <div><strong>${esc(b.title)}</strong></div>
+            <div class="small">${esc(b.author)} · ${esc(b.category||"General")}</div>
+            <div class="small">${b.borrowerName ? "Taken by: "+esc(b.borrowerName) : ""}</div>
+          </div>
+          ${badge(b.status)}
+        </a>`).join("") : `<div class="empty">No activity yet.</div>`;
+
+      qs("#recentActivity").onclick = (e) => {
+        const a = e.target.closest("[data-id]"); if(!a) return;
+        state.selectedId = a.dataset.id; location.hash = "details";
+      };
+
+      const dueSoon = state.books.filter(b=>b.status==="Borrowed" && b.returnDate).map(b=>({ ...b, left: daysUntil(b.returnDate) })).filter(b=>b.left<=3).sort((a,b)=>a.left-b.left);
+      if (!dueSoon.length) { qs("#reminderAlert").innerHTML = ""; return; }
+      const b = dueSoon[0], over = b.left <= 0;
+      qs("#reminderAlert").innerHTML = `<div class="alert ${over?"danger":"warn"}">${over?"Overdue":"Reminder"}: <strong>${esc(b.title)}</strong> ${over?"was due":"due in "+b.left+" day(s)"}${b.borrowerName?" (with "+esc(b.borrowerName)+")":""}.</div>`;
+    }
+
+    function renderBooksPage() {
+      qs("#searchInput").value = state.ui.search;
+      qs("#searchInput").oninput = e => { state.ui.search = e.target.value; persist(); renderBooksPage(); };
+
+      qs("#statusFilters").innerHTML = STATUS.map(s => `<button class="filter-btn ${state.ui.statusFilter===s?"active":""}" data-status="${esc(s)}">${esc(s)}</button>`).join("");
+      const cats = ["All", ...new Set(state.books.map(b=>b.category||"General"))];
+      qs("#categoryFilters").innerHTML = cats.map(c => `<button class="filter-btn ${state.ui.categoryFilter===c?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+
+      qs("#statusFilters").onclick = e => { const b=e.target.closest("[data-status]"); if(!b) return; state.ui.statusFilter=b.dataset.status; persist(); renderBooksPage(); };
+      qs("#categoryFilters").onclick = e => { const b=e.target.closest("[data-cat]"); if(!b) return; state.ui.categoryFilter=b.dataset.cat; persist(); renderBooksPage(); };
+
+      const list = filteredBooks();
+      qs("#bookList").innerHTML = list.length ? list.map(b => `
+        <a class="book-item" href="#details" data-id="${b.id}">
+          <img class="cover" src="${esc(b.cover||DEFAULT_COVER)}" alt="">
+          <div>
+            <div><strong>${esc(b.title)}</strong></div>
+            <div class="small">${esc(b.author)} · ${esc(b.category||"General")}</div>
+            <div class="small">${b.borrowerName ? "Borrower: "+esc(b.borrowerName) : "Borrower: -"}</div>
+            <div class="small">Progress ${Number(b.progress||0)}%</div>
+          </div>
+          ${badge(b.status)}
+        </a>`).join("") : `<div class="empty">No books found.</div>`;
+
+      qs("#bookList").onclick = (e) => {
+        const a = e.target.closest("[data-id]"); if(!a) return;
+        state.selectedId = a.dataset.id; location.hash = "details";
+      };
+    }
+
+    function renderAddForm() {
+      const b = state.editingId ? state.books.find(x=>x.id===state.editingId) : null;
+      qs("#formTitle").textContent = b ? "Edit Book" : "Add New Book";
+      qs("#bookForm").reset();
+      if (b) {
+        qs("#titleInput").value=b.title; qs("#authorInput").value=b.author; qs("#categoryInput").value=b.category;
+        qs("#statusInput").value=b.status; qs("#borrowDateInput").value=b.borrowDate||""; qs("#returnDateInput").value=b.returnDate||"";
+        qs("#borrowerNameInput").value=b.borrowerName||""; qs("#borrowerContactInput").value=b.borrowerContact||"";
+        qs("#returnedInput").checked=!!b.returned; qs("#progressInput").value=b.progress||0; qs("#pagesInput").value=b.pagesRead||0; qs("#coverInput").value=b.cover||"";
+      }
+    }
+
+    function renderDetailsPage() {
+      const b = state.books.find(x=>x.id===state.selectedId);
+      if (!b) { qs("#detailRoot").innerHTML = `<div class="card empty">Book not found.</div>`; return; }
+      qs("#detailRoot").innerHTML = `
+        <div class="card" style="margin-top:10px;">
+          <img class="cover" style="width:100%;height:240px" src="${esc(b.cover||DEFAULT_COVER)}" alt="">
+          <h2>${esc(b.title)}</h2>
+          <p class="small">${esc(b.author)} · ${esc(b.category||"General")}</p>
+          <p class="small">Status: ${esc(b.status)} | Borrow: ${esc(b.borrowDate||"N/A")} | Return: ${esc(b.returnDate||"N/A")}</p>
+          <p class="small">Borrowed By: ${esc(b.borrowerName||"-")} | Contact: ${esc(b.borrowerContact||"-")} | Returned: ${b.returned ? "Yes":"No"}</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${Number(b.progress||0)}%"></div></div>
+          <p class="small">Progress ${Number(b.progress||0)}% · Pages ${Number(b.pagesRead||0)}</p>
+          <div class="actions">
+            <button class="btn secondary" id="editBtn">Edit</button>
+            <button class="btn secondary" id="favBtn">${b.favorite ? "Unfavorite":"Favorite"}</button>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="backBtn">Back</button>
+            <button class="btn" id="delBtn" style="background:linear-gradient(90deg,#e74f79,#c83662)">Delete</button>
+          </div>
+        </div>`;
+      qs("#editBtn").onclick = () => { state.editingId = b.id; location.hash = "add"; };
+      qs("#favBtn").onclick = () => { b.favorite = !b.favorite; persist(); renderDetailsPage(); };
+      qs("#backBtn").onclick = () => { location.hash = "books"; };
+      qs("#delBtn").onclick = () => {
+        if (!confirm(`Delete "${b.title}"?`)) return;
+        state.books = state.books.filter(x=>x.id!==b.id); persist(); location.hash = "books";
+      };
+    }
+
+    function renderProgressPage() {
+      const list = state.books.filter(b=>b.status==="Reading");
+      qs("#progressList").innerHTML = list.length ? list.map(b => `
+        <div class="book-item">
+          <img class="cover" src="${esc(b.cover||DEFAULT_COVER)}" alt="">
+          <div>
+            <div><strong>${esc(b.title)}</strong></div>
+            <div class="small">${esc(b.author)}</div>
+            <input type="range" min="0" max="100" value="${Number(b.progress||0)}" data-id="${b.id}">
+            <div class="small">${Number(b.progress||0)}%</div>
+          </div>
+          <button class="filter-btn" data-open="${b.id}">Open</button>
+        </div>`).join("") : `<div class="empty">No Reading books right now.</div>`;
+
+      qs("#progressList").oninput = e => {
+        const r = e.target.closest("[data-id]"); if(!r) return;
+        const b = state.books.find(x=>x.id===r.dataset.id); if(!b) return;
+        b.progress = Math.max(0, Math.min(100, Number(r.value)));
+        if (b.progress === 100) b.status = "Completed";
+        persist(); renderProgressPage();
+      };
+      qs("#progressList").onclick = e => {
+        const x = e.target.closest("[data-open]"); if(!x) return;
+        state.selectedId = x.dataset.open; location.hash = "details";
+      };
+    }
+
+    function renderSettingsPage() {
+      qs("#favoriteToggle").classList.toggle("on", state.ui.favoritesOnly);
+      qs("#goalInput").value = state.ui.monthlyGoal;
+
+      qs("#favoriteToggle").onclick = () => { state.ui.favoritesOnly = !state.ui.favoritesOnly; persist(); renderSettingsPage(); };
+      qs("#goalInput").onchange = (e) => { state.ui.monthlyGoal = Math.max(1, Number(e.target.value||1)); persist(); renderSettingsPage(); };
+
+      const done = state.books.filter(b=>b.status==="Completed").length;
+      const ratio = Math.min(100, Math.round((done / Math.max(1, Number(state.ui.monthlyGoal))) * 100));
+      qs("#statsPanel").innerHTML = `
+        <div class="section-title">Statistics</div>
+        <div class="small">Completed books: <strong>${done}</strong></div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${ratio}%"></div></div>
+        <p class="small">Goal progress: ${ratio}%</p>`;
+
+      qs("#exportBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify({ books: state.books, ui: state.ui }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `library-tracker-backup-${today()}.json`;
+        a.click(); URL.revokeObjectURL(a.href);
+      };
+      qs("#restoreInput").onchange = async (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!Array.isArray(data.books)) throw new Error("bad");
+          state.books = data.books.map(normalizeBook);
+          state.ui = { ...state.ui, ...(data.ui || {}) };
+          persist(); renderSettingsPage(); alert("Backup restored.");
+        } catch { alert("Invalid backup file."); }
+      };
+    }
+
+    function bindForm() {
+      qs("#coverFileInput").onchange = (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const fr = new FileReader(); fr.onload = () => { qs("#coverInput").value = fr.result; }; fr.readAsDataURL(file);
+      };
+      qs("#cancelEditBtn").onclick = () => { state.editingId = null; location.hash = "books"; };
+      qs("#bookForm").onsubmit = (e) => {
+        e.preventDefault();
+        const payload = {
+          title: qs("#titleInput").value.trim(),
+          author: qs("#authorInput").value.trim(),
+          category: qs("#categoryInput").value.trim() || "General",
+          status: qs("#statusInput").value,
+          borrowDate: qs("#borrowDateInput").value,
+          returnDate: qs("#returnDateInput").value,
+          borrowerName: qs("#borrowerNameInput").value.trim(),
+          borrowerContact: qs("#borrowerContactInput").value.trim(),
+          returned: !!qs("#returnedInput").checked,
+          progress: Number(qs("#progressInput").value || 0),
+          pagesRead: Number(qs("#pagesInput").value || 0),
+          cover: qs("#coverInput").value.trim() || DEFAULT_COVER
+        };
+        if (!payload.title || !payload.author) return alert("Please add title and author.");
+        if (state.editingId) {
+          const b = state.books.find(x=>x.id===state.editingId);
+          if (b) Object.assign(b, payload);
+        } else {
+          state.books.push({ id: uid(), favorite: false, createdAt: Date.now(), ...payload });
+        }
+        state.editingId = null;
+        persist();
+        location.hash = "books";
+      };
+    }
+
+    function init() {
+      seedDataIfEmpty();
+      hydrate();
+      bindForm();
+      qsa(".nav-link").forEach(n => n.onclick = () => { state.editingId = null; });
+      window.addEventListener("hashchange", () => setView());
+      setView();
+    }
+
+    init();
+  </script>
+</body>
+</html>
